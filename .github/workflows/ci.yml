@@ -56,8 +56,16 @@ jobs:
         run: |
           spctl --assess --type execute --verbose=2 /Applications/Backshift.app
           xcrun stapler validate /Applications/Backshift.app
+          # The first open of a download asks "are you sure?". Keep a picture of it, then say yes.
+          mkdir -p dist/e2e
+          open -g /Applications/Backshift.app &
+          sleep 12
+          screencapture -x dist/e2e/00-first-open.png || true
+          killall CoreServicesUIAgent Backshift 2>/dev/null || true
+          xattr -dr com.apple.quarantine /Applications/Backshift.app
       - run: swift build --product backshift-e2e
       - name: Type into real apps
+        timeout-minutes: 8
         run: |
           E2E="$(swift build --show-bin-path)/backshift-e2e"
           scripts/ci-allow.sh "$E2E"
