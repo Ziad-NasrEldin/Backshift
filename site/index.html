@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backshift: double-tap Shift to fix the wrong keyboard layout</title>
+<meta name="description" content="Typed in the wrong keyboard layout? Double-tap Shift and Backshift turns the gibberish into what you meant, in any Mac app. Free and open source.">
+<meta property="og:title" content="Right keys, wrong layout.">
+<meta property="og:description" content="Double-tap Shift. Backshift turns the gibberish into what you meant. Free and open source, for macOS.">
+<meta property="og:image" content="https://ziad-nasreldin.github.io/Backshift/img/social.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#de2c1a">
+<link rel="icon" href="img/favicon.png">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <symbol id="shift" viewBox="0 0 10 10"><path d="M5 0 10 5.4H7.3V10H2.7V5.4H0Z"/></symbol>
+  <symbol id="github" viewBox="0 0 16 16"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.49C3.8 14.2 3.32 12.8 3.32 12.8c-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.22 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.19c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></symbol>
+  <symbol id="down" viewBox="0 0 16 16"><path d="M8 1.5v9M4 7l4 4 4-4M2 14.5h12" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="hero" id="top">
+  <div class="flood" aria-hidden="true"></div>
+  <nav>
+    <a class="brand" href="#top" aria-label="Backshift">
+      <span class="mark" aria-hidden="true"><svg><use href="#shift"/></svg><svg><use href="#shift"/></svg></span>
+      Backshift
+    </a>
+    <div class="links">
+      <a href="#try" data-slip>Try it</a>
+      <a href="#fixes" data-slip>What it fixes</a>
+      <a href="#install" data-slip>Install</a>
+      <a class="gh" href="https://github.com/Ziad-NasrEldin/Backshift"><svg aria-hidden="true"><use href="#github"/></svg>GitHub</a>
+    </div>
+  </nav>
+
+  <h1 data-slip><span class="line">Right keys,</span> <span class="line">wrong layout.</span></h1>
+
+  <div class="hero-foot">
+    <div class="pitch">
+      <p data-slip>Double-tap Shift and Backshift turns the gibberish into what you meant, in any Mac app. Then it switches the layout, so the next word is right too.</p>
+      <div class="actions">
+        <a class="button" href="https://github.com/Ziad-NasrEldin/Backshift/releases/latest/download/Backshift.dmg"><svg aria-hidden="true"><use href="#down"/></svg>Download for Mac</a>
+        <span class="terms">Free and open source.<br>macOS 14 or later.</span>
+      </div>
+    </div>
+    <div class="taps">
+      <p class="hint" aria-live="polite"><b class="wrong">This page was typed in the wrong layout.</b><b class="right">Do it again to mess it back up.</b></p>
+      <button type="button" class="bigkeys" aria-label="Double-tap Shift">
+        <span class="bigkey"><svg aria-hidden="true"><use href="#shift"/></svg><i>shift</i></span>
+        <span class="bigkey"><svg aria-hidden="true"><use href="#shift"/></svg><i>shift</i></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section id="try" class="try">
+    <div class="try-head">
+      <h2>Every key holds two letters.</h2>
+      <p>Type something with your own keyboard, or press the keys below. Then double-tap Shift.</p>
+    </div>
+    <div class="picker" role="radiogroup" aria-label="The layout that was on by mistake"></div>
+    <div class="sheet">
+      <output class="typed" aria-live="polite"><span class="typed-text"></span><span class="caret" aria-hidden="true"></span></output>
+    </div>
+    <div class="board" aria-label="On-screen keyboard"></div>
+  </section>
+
+  <section id="fixes" class="fixes">
+    <h2>One slip, fixed properly.</h2>
+    <ol class="proofs">
+      <li>
+        <div class="proof"><span class="keep">On my way.</span> <s lang="ar" dir="rtl">سثث غخع شف سثرثى</s> <ins>See you at seven</ins></div>
+        <div class="why"><h3>The whole slip, and only the slip</h3><p>One double-tap reaches back through every word typed in the wrong layout. It stops at the first word that already reads fine.</p></div>
+      </li>
+      <li>
+        <div class="proof"><s lang="ar" dir="rtl">خخي ةخقىهىل</s> <ins>Good morning</ins></div>
+        <div class="why"><h3>Letters that never appeared</h3><p>On Apple’s Arabic layout, Shift+G types nothing at all. Backshift saw the key go down, so the capital comes back.</p></div>
+      </li>
+      <li>
+        <div class="proof"><s lang="ar" dir="rtl">قهلاف</s> <ins>right</ins></div>
+        <div class="why"><h3>One key or two?</h3><p>On PC Arabic, <span lang="ar">لا</span> can be the B key, or G and then H. Backshift tries both and keeps the one that is a word.</p></div>
+      </li>
+      <li>
+        <div class="proof"><s lang="ru">ghbdtn</s> <ins lang="ru">привет</ins></div>
+        <div class="why"><h3>Two layouts, three, or more</h3><p>It reads the real layout tables from macOS, so any alphabet you can switch to works. With several, it picks the one that makes a word.</p></div>
+      </li>
+      <li>
+        <div class="proof"><s>becuase</s> <ins>because</ins></div>
+        <div class="why"><h3>Hands off, if you like</h3><p>Turn on Smart switch and a slip is fixed the moment you press Space. Turn on Spelling and clear typos go too. Names, links and code stay as you typed them, and a double-tap takes any fix back.</p></div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="app">
+    <div class="app-art" aria-hidden="true"><svg><use href="#shift"/></svg><svg><use href="#shift"/></svg></div>
+    <div class="app-copy">
+      <h2>It lives in the menu bar and stays out of the way.</h2>
+      <p>Fixes are typed for you, letter by letter, so Undo still works and your clipboard stays as it was. Each one shows beside the caret for a second, then it’s gone.</p>
+      <p>Set terminals and code editors to double-tap only, or turn Backshift off in any app. Password fields are always skipped.</p>
+    </div>
+    <figure class="shot panel"><img src="img/menu.png" width="640" height="748" alt="The Backshift menu: the last fix, a layout switcher, and switches for Smart switch and Spelling" loading="lazy"></figure>
+  </section>
+
+  <section class="private">
+    <h2>It can’t send what you type. There’s no network code in it.</h2>
+    <div class="check">
+      <p>Don’t take our word for it. The source is short, so search it yourself.</p>
+      <pre><code><span>$</span> grep -rE "URLSession|NWConnection|CFNetwork|socket" Sources
+<span>$</span> <em></em></code></pre>
+      <a href="https://github.com/Ziad-NasrEldin/Backshift">Read the source on GitHub</a>
+    </div>
+  </section>
+
+  <section id="install" class="install">
+    <h2>Get your words back.</h2>
+    <div class="install-actions">
+      <a class="button big" href="https://github.com/Ziad-NasrEldin/Backshift/releases/latest/download/Backshift.dmg"><svg aria-hidden="true"><use href="#down"/></svg>Download Backshift.dmg</a>
+      <a class="button line" href="https://github.com/Ziad-NasrEldin/Backshift"><svg aria-hidden="true"><use href="#github"/></svg>View on GitHub</a>
+    </div>
+    <ol class="steps">
+      <li><b>Drag it in.</b> Open the installer and drag Backshift into Applications.</li>
+      <li><b>Flip one switch.</b> macOS asks you to allow Accessibility, so Backshift can fix text in other apps.</li>
+      <li><b>Double-tap Shift.</b> A practice slip is waiting for you on the last screen.</li>
+    </ol>
+    <p class="fine">Apple silicon and Intel, macOS 14 or later. Notarized by Apple. MIT licensed.</p>
+    <div class="register" aria-hidden="true"><svg><use href="#shift"/></svg><svg><use href="#shift"/></svg></div>
+  </section>
+</main>
+
+<footer>
+  <span>Backshift is free and open source under the MIT license.</span>
+  <span><a href="https://github.com/Ziad-NasrEldin/Backshift">GitHub</a> <a href="https://github.com/Ziad-NasrEldin/Backshift/releases">Releases</a> <a href="https://github.com/Ziad-NasrEldin/Backshift/issues">Report a problem</a></span>
+  <span>The idea comes from <a href="https://typecorrect.com">TypeCorrect</a>. The code and design here are our own.</span>
+</footer>
+<script src="layouts.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
