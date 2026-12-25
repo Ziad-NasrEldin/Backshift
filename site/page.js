@@ -169,7 +169,6 @@
   function fixTyped() {
     if (!strokes.length) return;
     ok = !ok;
-    fresh = false;
     draw();
     if (!calm) typedText.animate([{ transform: "translateY(.25em) scaleY(.4)", filter: "blur(6px)" }, { transform: "none", filter: "none" }], { duration: 420, easing: "cubic-bezier(.16,1,.3,1)" });
   }
@@ -199,6 +198,7 @@
       b.tabIndex = b.dataset.id === id ? 0 : -1;
     }
     ok = false;
+    fresh = true; // the next key starts over
     letterKeys();
     draw();
     if (!fixed) words.forEach(show);
