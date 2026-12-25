@@ -4,3 +4,4 @@ DerivedData/
 .DS_Store
 .swiftpm/
 *.xcodeproj
+__pycache__/

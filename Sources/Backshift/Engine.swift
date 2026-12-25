@@ -4,6 +4,8 @@ import BackshiftCore
 import Carbon
 
 /// Watches typing, and turns a double tap (or a finished word) into a fix.
+/// Everything here, including the event tap's callback, runs on the main thread.
+@MainActor
 final class Engine: ObservableObject {
     static let shared = Engine()
 
@@ -59,21 +61,23 @@ final class Engine: ObservableObject {
     func start() {
         reloadLayouts()
         lexicon.warmUp(layouts.map(\.language))
-        tap.handler = { [unowned self] type, event in handle(type, event) }
+        tap.handler = { [unowned self] type, event in MainActor.assumeIsolated { handle(type, event) } }
 
         let center = DistributedNotificationCenter.default()
         for name in [kTISNotifySelectedKeyboardInputSourceChanged, kTISNotifyEnabledKeyboardInputSourcesChanged] {
             center.addObserver(
                 forName: .init(name! as String), object: nil, queue: .main
-            ) { [weak self] _ in self?.reloadLayouts() }
+            ) { [weak self] _ in MainActor.assumeIsolated { self?.reloadLayouts() } }
         }
         NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main
-        ) { [weak self] _ in self?.forget() }
+        ) { [weak self] _ in MainActor.assumeIsolated { self?.forget() } }
 
         checkTrust()
         // Also catches access being taken away: a tap left running without it would block typing.
-        let timer = Timer(timeInterval: 1.5, repeats: true) { [weak self] _ in self?.checkTrust() }
+        let timer = Timer(timeInterval: 1.5, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.checkTrust() }
+        }
         RunLoop.main.add(timer, forMode: .common)
     }
 
@@ -215,12 +219,12 @@ final class Engine: ObservableObject {
     // MARK: Doing a fix
 
     /// Holds the keyboard, runs the fix, then releases whatever was typed meanwhile, in order.
-    private func begin(_ work: @escaping () async -> Void) {
+    private func begin(_ work: @escaping @MainActor () async -> Void) {
         guard !isFixing else { return }
         isFixing = true
         fixNumber += 1
         let number = fixNumber
-        Task { @MainActor in
+        Task {
             await work()
             typist.postFence()
             // The fence always comes back. If it somehow doesn't, never leave the keyboard held.
@@ -277,7 +281,7 @@ final class Engine: ObservableObject {
 
     // MARK: Double tap
 
-    @MainActor private func fixByHand() async {
+    private func fixByHand() async {
         var probe = TextProbe.read()
         guard !probe.isSecure else { return }
 
@@ -358,8 +362,8 @@ final class Engine: ObservableObject {
                 }
                 return Version(layoutID: option.layout.id, text: typed.map(\.text).joined(), typed: typed)
             }
-        guard versions[1].text != versions[0].text else { return nil }
-        return (Fix(kind: .manual, versions: versions, index: 1), Typist.deletions(for: versions[0].text))
+        guard let fix = Self.manualFix(versions) else { return nil }
+        return (fix, Typist.deletions(for: versions[0].text))
     }
 
     /// Text path: work back from the characters before the caret.
@@ -401,7 +405,14 @@ final class Engine: ObservableObject {
         let versions = [Version(layoutID: from.id, text: text, typed: nil)] + ranked.map {
             Version(layoutID: $0.id, text: judge.converter.convert(text, from: from, to: $0), typed: nil)
         }
-        return versions[1].text == text ? nil : Fix(kind: .manual, versions: versions, index: 1)
+        return Self.manualFix(versions)
+    }
+
+    /// Drops versions that read the same, such as US and ABC, so every double tap shows a change.
+    private static func manualFix(_ versions: [Version]) -> Fix? {
+        var seen: Set<String> = []
+        let distinct = versions.filter { seen.insert($0.text).inserted }
+        return distinct.count > 1 ? Fix(kind: .manual, versions: distinct, index: 1) : nil
     }
 
     // MARK: Automatic fixes
@@ -432,7 +443,7 @@ final class Engine: ObservableObject {
             return false
         }
 
-        begin { @MainActor in
+        begin {
             let probe = TextProbe.read()
             // A password field, or text that isn't what was typed: just let the Space through.
             guard !probe.isSecure, self.agrees(probe) else {

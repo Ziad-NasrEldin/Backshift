@@ -33,12 +33,21 @@ guard AXIsProcessTrusted() else { stop("Allow Accessibility for the terminal run
 let names = ["ABC", "Arabic", "RussianWin"].map { "com.apple.keylayout.\($0)" }
 if options["--enable-layouts"] != nil {
     for name in names { if let source = KeyLayout.source(name, installed: true) { TISEnableInputSource(source) } }
+    KeyLayout.select(names[0])
+    // Only the three layouts under test, whatever the machine started with.
+    for extra in KeyLayout.enabled() where !names.contains(extra.id) {
+        if let source = KeyLayout.source(extra.id) { TISDisableInputSource(source) }
+    }
     driver.wait(1)
 }
 let enabled = KeyLayout.enabled()
 guard let abc = enabled.first(where: { $0.id == names[0] }), let arabic = enabled.first(where: { $0.id == names[1] })
 else { stop("Turn on the ABC and Arabic layouts, or pass --enable-layouts. Found: \(enabled.map(\.id))") }
 let russian = enabled.first { $0.id == names[2] }
+/// Smart switch needs a dictionary on both sides, and not every Mac has downloaded the Arabic one.
+let lexicon = SystemLexicon()
+let known = lexicon.hasDictionary(for: "ar") ? arabic : russian ?? arabic
+print("Smart switch is tested with \(known.name)")
 let startingLayout = KeyLayout.currentID()
 
 /// Restarts Backshift with the given settings. Launch arguments override saved ones for that run only.
@@ -76,6 +85,8 @@ func test(_ name: String, _ body: () throws -> Void) {
     let start = Date()
     do {
         try body()
+        guard !NSRunningApplication.runningApplications(withBundleIdentifier: "io.github.ziadnasreldin.backshift").isEmpty
+        else { throw Failure(description: "Backshift crashed") }
         passed += 1
         print("  ✓ \(name) (\(String(format: "%.1f", Date().timeIntervalSince(start))) s)")
     } catch {
@@ -228,7 +239,7 @@ do {
     try launch("-smartSwitch", "YES", "-spelling", "YES")
     test("Smart switch fixes a slip on Space") {
         try freshNote()
-        try driver.use(arabic)
+        try driver.use(known)
         try driver.type("hello ", meant: abc)
         driver.shot("06-smart")
         try driver.expect("hello ", "after Space")
@@ -238,17 +249,17 @@ do {
     }
     test("Smart switch keeps up with fast typing") {
         try freshNote()
-        try driver.use(arabic)
+        try driver.use(known)
         try driver.type("please call me tomorrow ", meant: abc, pause: 0.03)
         try driver.expect("please call me tomorrow ", "after")
     }
     test("a double-tap takes an automatic fix back, for good") {
         try freshNote()
-        try driver.use(arabic)
+        try driver.use(known)
         try driver.type("house ", meant: abc)
         try driver.expect("house ", "fixed")
         driver.doubleShift()
-        let was = slip("house ", on: arabic, meant: abc)
+        let was = slip("house ", on: known, meant: abc)
         try driver.expect(was, "taken back")
         try driver.type("house ", meant: abc)
         driver.wait(0.4)

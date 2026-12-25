@@ -3,10 +3,10 @@ import SwiftUI
 
 /// Two inks, after the red and blue pencil editors use. Red is the mistake, blue is the correction.
 enum Ink {
-    static let red = Color(nsColor: dynamic(light: 0xE8321F, dark: 0xFF6A55))
+    static let red = Color(nsColor: dynamic(light: 0xDE2C1A, dark: 0xFF6A55))
     static let blue = Color(nsColor: dynamic(light: 0x1F3DF5, dark: 0x8093FF))
     /// Fills behind white text. These stay the same in dark mode.
-    static let redFill = Color(hex: 0xE8321F)
+    static let redFill = Color(hex: 0xDE2C1A)
     static let blueFill = Color(hex: 0x1F3DF5)
     static let overlap = Color(hex: 0x170B52)
 

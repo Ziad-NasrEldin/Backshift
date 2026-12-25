@@ -27,7 +27,13 @@ public struct Judge {
         guard !words.isEmpty else { return 0 }
         var reach = 1, unsure = 0
         for (distance, word) in words.reversed().enumerated().dropFirst() {
-            switch verdict(word.was, word.now, from: from, to: to) {
+            var verdict = verdict(word.was, word.now, from: from, to: to)
+            // No dictionary for this layout, but the word is real in the other one. The user has
+            // already said something is wrong, so that is evidence enough here.
+            if verdict == .unsure, word.now.count >= 2,
+               lexicon.isWord(word.was, language: from.language) == nil,
+               lexicon.isWord(word.now, language: to.language) == true { verdict = .slip }
+            switch verdict {
             case .slip:
                 reach = distance + 1
                 unsure = 0

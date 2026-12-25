@@ -12,12 +12,41 @@ public final class SystemLexicon: Lexicon {
     private let checker = NSSpellChecker.shared
     private let tag = NSSpellChecker.uniqueSpellDocumentTag()
     private var codes: [String: String?] = [:]
+    private var works: [String: Bool] = [:]
+
+    /// Letters no language puts together. A dictionary skips other alphabets, so ask in its own.
+    static func nonsense(for code: String) -> String {
+        switch code.prefix(2) {
+        case "ru", "uk", "bg", "be", "sr", "mk", "kk": "щщжфцх"
+        case "ar", "fa", "ur": "ضصثقفغ"
+        case "he": "קצגטזס"
+        case "el": "ξψζφχθ"
+        default: "xqzvkj"
+        }
+    }
 
     public init() {}
 
     /// The first lookup in a language loads its dictionary. Do that before the user is waiting on it.
     public func warmUp(_ languages: [String]) {
-        for language in languages { _ = isWord("a", language: language) }
+        works = [:]
+        for language in languages { _ = hasDictionary(for: language) }
+    }
+
+    /// macOS lists dictionaries it hasn't downloaded yet, and those accept anything. A dictionary
+    /// that likes nonsense is treated as missing.
+    public func hasDictionary(for language: String) -> Bool {
+        guard let code = code(for: language) else { return false }
+        if let known = works[code] { return known }
+        let result = !accepts(Self.nonsense(for: code), code)
+        works[code] = result
+        return result
+    }
+
+    private func accepts(_ word: String, _ code: String) -> Bool {
+        checker.checkSpelling(
+            of: word, startingAt: 0, language: code, wrap: false,
+            inSpellDocumentWithTag: tag, wordCount: nil).location == NSNotFound
     }
 
     func code(for language: String) -> String? {
@@ -32,19 +61,16 @@ public final class SystemLexicon: Lexicon {
     }
 
     public func isWord(_ text: String, language: String) -> Bool? {
-        guard let code = code(for: language) else { return nil }
+        guard let code = code(for: language), hasDictionary(for: language) else { return nil }
         let word = text.trimmingEdges()
         guard !word.isEmpty, word.allSatisfy({ $0.isLetter || $0 == "'" || $0 == "’" || $0 == "-" }) else { return false }
         // The checker accepts any single letter. Only a few are words.
         if word.count == 1, code.hasPrefix("en") { return ["a", "i"].contains(word.lowercased()) }
-        let miss = checker.checkSpelling(
-            of: word, startingAt: 0, language: code, wrap: false,
-            inSpellDocumentWithTag: tag, wordCount: nil)
-        return miss.location == NSNotFound
+        return accepts(word, code)
     }
 
     public func correction(for word: String, language: String) -> String? {
-        guard let code = code(for: language) else { return nil }
+        guard let code = code(for: language), hasDictionary(for: language) else { return nil }
         return checker.correction(
             forWordRange: NSRange(location: 0, length: (word as NSString).length),
             in: word, language: code, inSpellDocumentWithTag: tag)

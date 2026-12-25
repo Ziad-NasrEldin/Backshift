@@ -61,11 +61,18 @@ jobs:
         run: |
           E2E="$(swift build --show-bin-path)/backshift-e2e"
           scripts/ci-allow.sh "$E2E"
-          sudo scutil --set ComputerName Mac 2>/dev/null || true
-          defaults write com.apple.TextEdit NSFixedPitchFontSize -int 28
+          # Autocorrect would change the test's own typing.
+          for key in NSAutomaticCapitalizationEnabled NSAutomaticSpellingCorrectionEnabled NSAutomaticInlinePredictionEnabled NSAutomaticTextCompletionEnabled; do
+            defaults write -g $key -bool false
+          done
+          defaults write com.apple.TextEdit NSFixedPitchFont -string Menlo-Regular
+          defaults write com.apple.TextEdit NSFixedPitchFontSize -string 30
           defaults write com.apple.TextEdit RichText -int 0
           defaults write com.apple.TextEdit CheckSpellingWhileTyping -bool false
           "$E2E" --app /Applications/Backshift.app --enable-layouts --shots dist/e2e
+      - name: Collect crash reports
+        if: failure()
+        run: cp ~/Library/Logs/DiagnosticReports/Backshift* dist/e2e/ 2>/dev/null || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:

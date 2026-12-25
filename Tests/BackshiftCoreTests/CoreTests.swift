@@ -1,8 +1,23 @@
 import XCTest
 @testable import BackshiftCore
 
+/// A dictionary with known contents. Which ones macOS has downloaded differs between Macs.
+final class PocketLexicon: Lexicon {
+    var words: [String: Set<String>] = [
+        "en": ["hello", "world", "light", "right", "bright", "blob", "able", "see", "you", "tomorrow", "morning",
+               "please", "say", "house"],
+        "ar": ["مرحبا"],
+        "ru": ["привет"],
+    ]
+    private func base(_ language: String) -> String { String(language.prefix(2)) }
+    func isWord(_ text: String, language: String) -> Bool? {
+        words[base(language)].map { $0.contains(text.trimmingEdges().lowercased()) }
+    }
+    func correction(for word: String, language: String) -> String? { nil }
+}
+
 final class CoreTests: XCTestCase {
-    static let lexicon = SystemLexicon()
+    static let lexicon = PocketLexicon()
     let converter = Converter(lexicon: CoreTests.lexicon)
     let judge = Judge(lexicon: CoreTests.lexicon)
 
@@ -127,6 +142,16 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(judge.reach(words, from: abc, to: arabic), 1)
     }
 
+    func testReachWorksWithoutADictionaryForTheWrongLayout() throws {
+        let abc = try layout("ABC"), arabic = try layout("Arabic")
+        let pocket = PocketLexicon()
+        pocket.words["ar"] = nil
+        let bad = ["see", "you", "tomorrow"].map { (was: slip($0, meant: abc, on: arabic).map(\.text).joined(), now: $0) }
+        XCTAssertEqual(Judge(lexicon: pocket).reach(bad, from: arabic, to: abc), 3)
+        // Acting unasked needs more certainty than that.
+        XCTAssertNil(Judge(lexicon: pocket).slip(slip("hello", meant: abc, on: arabic), from: arabic, candidates: [abc]))
+    }
+
     // MARK: Smart switch
 
     func testSmartSwitchFixesSlipsOnly() throws {
@@ -140,7 +165,18 @@ final class CoreTests: XCTestCase {
 
     // MARK: Spelling
 
+    func testSystemDictionaryKnowsWordsFromNonsense() throws {
+        let system = SystemLexicon()
+        try XCTSkipUnless(system.hasDictionary(for: "en"), "No English dictionary on this Mac")
+        XCTAssertEqual(system.isWord("hello,", language: "en"), true)
+        XCTAssertEqual(system.isWord("ghbdtn", language: "en"), false)
+        XCTAssertNil(system.isWord("salom", language: "uz"))
+        // Any language macOS claims to have must refuse gibberish or be treated as missing.
+        for code in ["ar", "ru", "he", "el"] { XCTAssertNotEqual(system.isWord(SystemLexicon.nonsense(for: code), language: code), true, code) }
+    }
+
     func testSpellingFixesTyposAndLeavesTheRest() {
+        let judge = Judge(lexicon: SystemLexicon())
         XCTAssertEqual(judge.spelling("becuase", language: "en"), "because")
         XCTAssertEqual(judge.spelling("recieve,", language: "en"), "receive,")
         for fine in ["because", "GitHub", "npm", "Xcode", "asdfghjkl", "v1.2.3"] {

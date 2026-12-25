@@ -6,7 +6,7 @@ enum AppWindow: String { case settings, welcome }
 
 @main
 enum Main {
-    static func main() {
+    @MainActor static func main() {
         let app = NSApplication.shared
         let delegate = AppDelegate()
         app.delegate = delegate
@@ -15,6 +15,7 @@ enum Main {
     }
 }
 
+@MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var statusItem: NSStatusItem!
     private let popover = NSPopover()

@@ -2,6 +2,7 @@ import AppKit
 import SwiftUI
 
 /// A small label beside the caret: the slip, struck out, then what it became.
+@MainActor
 final class HUD {
     private let panel: NSPanel
     private var hide: DispatchWorkItem?

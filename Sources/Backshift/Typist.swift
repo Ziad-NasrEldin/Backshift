@@ -3,6 +3,7 @@ import BackshiftCore
 
 /// Edits text the way a person would: Delete, then type. That works in every app, keeps Undo
 /// working, and doesn't touch the clipboard.
+@MainActor
 final class Typist {
     private let source = CGEventSource(stateID: .privateState)
 

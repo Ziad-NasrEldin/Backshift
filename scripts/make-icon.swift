@@ -1,7 +1,7 @@
 // Draws the app icon and the DMG background: swift scripts/make-icon.swift
 import AppKit
 
-let red = CGColor(srgbRed: 0xE8 / 255, green: 0x32 / 255, blue: 0x1F / 255, alpha: 1)
+let red = CGColor(srgbRed: 0xDE / 255, green: 0x2C / 255, blue: 0x1A / 255, alpha: 1)
 let blue = CGColor(srgbRed: 0x1F / 255, green: 0x3D / 255, blue: 0xF5 / 255, alpha: 1)
 let overlap = CGColor(srgbRed: 0x17 / 255, green: 0x0B / 255, blue: 0x52 / 255, alpha: 1)
 
