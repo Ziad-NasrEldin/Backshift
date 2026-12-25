@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["site/**", "docs/**", "*.md"]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Test this published release (a tag) instead of building
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    name: Unit tests
+    if: ${{ !inputs.release }}
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test
+
+  # Installs from the DMG, then types on the real keyboard event stream into real apps.
+  e2e:
+    name: End to end (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the installer
+        if: ${{ !inputs.release }}
+        run: FAST=1 scripts/build.sh && scripts/dmg.sh
+      - name: Download the released installer
+        if: ${{ inputs.release }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "${{ inputs.release }}" --pattern Backshift.dmg --dir dist
+          xattr -w com.apple.quarantine "0083;$(printf %x $(date +%s));Safari;" dist/Backshift.dmg
+      - name: Install from the DMG
+        run: |
+          hdiutil attach dist/Backshift.dmg -nobrowse
+          ls -la /Volumes/Backshift
+          ditto /Volumes/Backshift/Backshift.app /Applications/Backshift.app
+          hdiutil detach /Volumes/Backshift
+          codesign --verify --strict --verbose=2 /Applications/Backshift.app
+      - name: Gatekeeper accepts the release
+        if: ${{ inputs.release }}
+        run: |
+          spctl --assess --type execute --verbose=2 /Applications/Backshift.app
+          xcrun stapler validate /Applications/Backshift.app
+      - run: swift build --product backshift-e2e
+      - name: Type into real apps
+        run: |
+          E2E="$(swift build --show-bin-path)/backshift-e2e"
+          scripts/ci-allow.sh "$E2E"
+          sudo scutil --set ComputerName Mac 2>/dev/null || true
+          defaults write com.apple.TextEdit NSFixedPitchFontSize -int 28
+          defaults write com.apple.TextEdit RichText -int 0
+          defaults write com.apple.TextEdit CheckSpellingWhileTyping -bool false
+          "$E2E" --app /Applications/Backshift.app --enable-layouts --shots dist/e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screens-${{ matrix.os }}
+          path: dist/e2e
