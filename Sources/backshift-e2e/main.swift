@@ -287,25 +287,29 @@ do {
 
     print("Safari")
     try launch()
-    let page = FileManager.default.temporaryDirectory.appending(path: "backshift-test.html")
-    try """
-    <!doctype html><meta charset="utf-8"><title>Backshift test</title>
-    <style>body{font:28px system-ui;padding:60px}textarea,input{font:inherit;width:90%;padding:16px;margin:12px 0}</style>
-    <textarea id="t" rows="3" autocomplete="off" autocorrect="off" spellcheck="false"></textarea><input id="p" type="password" oninput="document.title = 'typed ' + value">
-    <script>(onhashchange = () => document.getElementById(location.hash.slice(1)||'t').focus())()</script>
-    """.write(to: page, atomically: true, encoding: .utf8)
-
+    let fields = [
+        "text": "<textarea autofocus rows=3 autocomplete=off autocorrect=off spellcheck=false></textarea>",
+        "password": "<input autofocus type=password oninput=\"document.title = 'typed ' + value\">",
+    ]
     func openPage(_ field: String) throws {
+        // A page of its own for each field: Safari doesn't reload one that is already open.
+        let page = FileManager.default.temporaryDirectory.appending(path: "backshift-\(field).html")
+        try """
+        <!doctype html><meta charset="utf-8"><title>Backshift test</title>
+        <style>body{font:28px system-ui;padding:60px}textarea,input{font:inherit;width:90%;padding:16px}</style>
+        \(fields[field]!)
+        <script>document.querySelector("[autofocus]").focus()</script>
+        """.write(to: page, atomically: true, encoding: .utf8)
         let process = Process()
         process.executableURL = URL(filePath: "/usr/bin/open")
-        process.arguments = ["-a", "Safari", page.absoluteString + "#" + field]
+        process.arguments = ["-a", "Safari", page.absoluteString]
         try process.run()
         process.waitUntilExit()
         try driver.bringForward("com.apple.Safari")
         driver.wait(3)
     }
     test("double-tap works in a web page") {
-        try openPage("t")
+        try openPage("text")
         try driver.waitForFocus("AXTextArea")
         try driver.use(arabic)
         try driver.type("hello from safari", meant: abc)
@@ -316,7 +320,7 @@ do {
 
     try launch("-smartSwitch", "YES")
     test("Smart switch works in a web page") {
-        try openPage("t")
+        try openPage("text")
         try driver.waitForFocus("AXTextArea")
         try driver.clearField()
         try driver.use(known)
@@ -324,7 +328,7 @@ do {
         try driver.expect("hello from safari ", "after")
     }
     test("password fields are left alone") {
-        try openPage("p")
+        try openPage("password")
         try driver.waitForFocus("AXTextField")
         try driver.type("secret", meant: abc)
         driver.wait(0.5)
