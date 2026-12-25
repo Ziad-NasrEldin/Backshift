@@ -99,6 +99,12 @@ final class Driver {
 
     var fieldText: String? { focused.flatMap { attribute($0, kAXValueAttribute) as? String } }
 
+    var windowTitle: String? {
+        guard let app = NSWorkspace.shared.frontmostApplication else { return nil }
+        return attribute(AXUIElementCreateApplication(app.processIdentifier), kAXFocusedWindowAttribute)
+            .flatMap { attribute($0 as! AXUIElement, kAXTitleAttribute) as? String }
+    }
+
     func waitForFocus(_ role: String) throws {
         for _ in 0..<40 {
             if let focused, attribute(focused, kAXRoleAttribute) as? String == role { return }

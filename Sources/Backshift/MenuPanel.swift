@@ -29,8 +29,9 @@ struct MenuPanel: View {
             Mark(size: 24)
             Text("Backshift").font(.system(size: 14, weight: .bold))
             Spacer()
-            Toggle("Backshift", isOn: $preferences.enabled)
-                .toggleStyle(.switch).labelsHidden().tint(Ink.blueFill)
+            Toggle(isOn: $preferences.enabled) { EmptyView() }
+                .accessibilityLabel("Backshift")
+                .labelsHidden().toggleStyle(InkSwitch(width: 42))
                 .help(preferences.enabled ? "Pause Backshift" : "Turn Backshift on")
         }
     }
@@ -117,7 +118,7 @@ struct MenuPanel: View {
                 Spacer()
             }
         }
-        .toggleStyle(.switch).controlSize(.mini).tint(Ink.blueFill)
+        .toggleStyle(InkSwitch(width: 34))
         .padding(.vertical, 8)
     }
 

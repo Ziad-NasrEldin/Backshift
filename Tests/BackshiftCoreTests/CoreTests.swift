@@ -6,7 +6,7 @@ final class PocketLexicon: Lexicon {
     var words: [String: Set<String>] = [
         "en": ["hello", "world", "light", "right", "bright", "blob", "able", "see", "you", "tomorrow", "morning",
                "please", "say", "house"],
-        "ar": ["مرحبا"],
+        "ar": ["مرحبا", "رحو"],
         "ru": ["привет"],
     ]
     private func base(_ language: String) -> String { String(language.prefix(2)) }
@@ -225,6 +225,13 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(run.gaps.count, 1)
         XCTAssertEqual(run.tail.count, 1)
         XCTAssertEqual(run.layoutID, arabic.id)
+    }
+
+    func testSmartSwitchLeavesTechWordsAlone() throws {
+        let abc = try layout("ABC"), arabic = try layout("Arabic")
+        let npm = slip("npm", meant: abc, on: abc)
+        XCTAssertEqual(converter.convert(npm, to: arabic), "رحو") // a real word in Arabic
+        XCTAssertNil(judge.slip(npm, from: abc, candidates: [abc, arabic]))
     }
 
     func testBackspaceOverLamAlefForgetsTheBuffer() throws {

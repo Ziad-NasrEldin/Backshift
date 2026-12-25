@@ -183,8 +183,8 @@ do {
         try freshNote()
         try driver.use(arabic)
         try driver.type("keyboard", meant: abc)
-        try driver.key(123) // left, right: Backshift forgets the key presses
-        try driver.key(124)
+        try driver.key(123) // away and back to the end: Backshift forgets the key presses
+        try driver.key(125, .maskCommand)
         driver.doubleShift()
         try driver.expect("keyboard", "after")
     }
@@ -286,12 +286,12 @@ do {
     // MARK: Safari
 
     print("Safari")
-    try launch("-smartSwitch", "YES")
+    try launch()
     let page = FileManager.default.temporaryDirectory.appending(path: "backshift-test.html")
     try """
     <!doctype html><meta charset="utf-8"><title>Backshift test</title>
     <style>body{font:28px system-ui;padding:60px}textarea,input{font:inherit;width:90%;padding:16px;margin:12px 0}</style>
-    <textarea id="t" rows="3" autocomplete="off" autocorrect="off" spellcheck="false"></textarea><input id="p" type="password">
+    <textarea id="t" rows="3" autocomplete="off" autocorrect="off" spellcheck="false"></textarea><input id="p" type="password" oninput="document.title = 'typed ' + value">
     <script>document.getElementById(location.hash.slice(1)||'t').focus()</script>
     """.write(to: page, atomically: true, encoding: .utf8)
 
@@ -312,6 +312,28 @@ do {
         driver.doubleShift(settle: 0.4)
         driver.shot("07-safari")
         try driver.expect("hello from safari", "after")
+    }
+
+    try launch("-smartSwitch", "YES")
+    test("Smart switch works in a web page") {
+        try openPage("t")
+        try driver.waitForFocus("AXTextArea")
+        try driver.clearField()
+        try driver.use(known)
+        try driver.type("hello from safari ", meant: abc)
+        try driver.expect("hello from safari ", "after")
+    }
+    test("password fields are left alone") {
+        try openPage("p")
+        try driver.waitForFocus("AXTextField")
+        try driver.type("secret", meant: abc)
+        driver.wait(0.5)
+        let before = driver.windowTitle
+        guard before?.contains("typed ") == true else { throw Failure(description: "nothing typed, title is “\(before ?? "none")”") }
+        driver.doubleShift()
+        driver.shot("09-password")
+        let after = driver.windowTitle
+        guard after == before else { throw Failure(description: "changed from “\(before ?? "")” to “\(after ?? "")”") }
     }
 
     // MARK: Terminal

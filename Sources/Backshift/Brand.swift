@@ -126,3 +126,31 @@ struct TapKeys: View {
         .accessibilityLabel("\(preferences.tapKey.name) twice")
     }
 }
+
+/// A switch that stays blue when it's on. The system one turns gray unless the app is frontmost,
+/// which a menu bar app rarely is, and then on and off look alike.
+struct InkSwitch: ToggleStyle {
+    var width: CGFloat = 38
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func makeBody(configuration: Configuration) -> some View {
+        let height = width * 0.58
+        HStack(spacing: 10) {
+            configuration.label
+            Button { configuration.isOn.toggle() } label: {
+                Capsule()
+                    .fill(configuration.isOn ? AnyShapeStyle(Ink.blueFill) : AnyShapeStyle(.primary.opacity(0.2)))
+                    .overlay(alignment: configuration.isOn ? .trailing : .leading) {
+                        Circle().fill(.white).padding(2).shadow(color: .black.opacity(0.2), radius: 1, y: 1)
+                    }
+                    .frame(width: width, height: height)
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.16), value: configuration.isOn)
+        }
+        .opacity(isEnabled ? 1 : 0.45)
+        .accessibilityRepresentation { Toggle(isOn: configuration.$isOn) { configuration.label } }
+    }
+}

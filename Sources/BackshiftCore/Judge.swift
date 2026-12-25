@@ -50,7 +50,8 @@ public struct Judge {
     /// Smart switch: is this finished word clearly a slip? Returns what it should have been.
     public func slip(_ typed: [Typed], from: KeyLayout, candidates: [KeyLayout]) -> (layout: KeyLayout, text: String)? {
         let was = typed.map(\.text).joined()
-        guard typed.count >= 3, !Self.looksLikeCode(was) else { return nil }
+        guard typed.count >= 3, !Self.looksLikeCode(was),
+              !Self.jargon.contains(was.trimmingEdges().lowercased()) else { return nil }
         for layout in candidates where layout != from {
             let now = converter.convert(typed, to: layout)
             guard now != was, now.trimmingEdges().count >= 3 else { continue }
@@ -71,6 +72,19 @@ public struct Judge {
         else { return nil }
         return word.replacingCharacters(in: range, with: fix)
     }
+
+    /// Typed on purpose all day, missing from the dictionary, and some are real words in another
+    /// layout: npm on Arabic keys is رحو.
+    static let jargon: Set<String> = [
+        "apk", "arg", "args", "async", "auth", "aws", "bash", "cdn", "chmod", "cmd", "config", "const", "cron",
+        "css", "csv", "curl", "dev", "div", "dmg", "dns", "docx", "env", "exe", "ffmpeg", "figma", "func", "gcc",
+        "gif", "git", "gpt", "gpu", "grep", "href", "html", "http", "https", "img", "init", "ios", "ipad", "iphone",
+        "jpeg", "jpg", "json", "jsx", "jwt", "kubectl", "llm", "localhost", "macos", "mkdir", "mp3", "mp4", "mysql",
+        "nginx", "npm", "npx", "nvm", "oauth", "params", "pdf", "php", "pip", "png", "pnpm", "postgres", "pptx",
+        "psql", "readme", "regex", "repo", "rgb", "rss", "sdk", "seo", "sms", "sql", "src", "ssd", "ssh", "ssl",
+        "stderr", "stdin", "stdout", "struct", "sudo", "svg", "tmp", "tmux", "tsx", "ui", "uri", "url", "usb", "utf",
+        "uuid", "ux", "vim", "vite", "vpn", "vps", "vscode", "wifi", "xcode", "xls", "xlsx", "xml", "yaml", "yml",
+    ]
 
     /// Links, paths, handles and identifiers are typed on purpose.
     public static func looksLikeCode(_ text: String) -> Bool {

@@ -42,6 +42,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
         // `open -a Backshift --args -show settings` opens a window directly.
         switch UserDefaults.standard.string(forKey: "show") {
+        #if DEBUG
+        case "panel":
+            let window = NSWindow(contentRect: .zero, styleMask: .borderless, backing: .buffered, defer: false)
+            window.contentView = NSHostingView(rootView: MenuPanel { _ in }.background(Color(nsColor: .windowBackgroundColor)))
+            window.setContentSize(window.contentView!.fittingSize)
+            window.orderFrontRegardless()
+            snapshot(window)
+        #endif
         case "menu": DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self.toggleMenu() }
         case let name?: AppWindow(rawValue: name).map(open)
         case nil: if !Preferences.shared.welcomed { open(.welcome) }
