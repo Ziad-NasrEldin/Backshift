@@ -292,7 +292,7 @@ do {
     <!doctype html><meta charset="utf-8"><title>Backshift test</title>
     <style>body{font:28px system-ui;padding:60px}textarea,input{font:inherit;width:90%;padding:16px;margin:12px 0}</style>
     <textarea id="t" rows="3" autocomplete="off" autocorrect="off" spellcheck="false"></textarea><input id="p" type="password" oninput="document.title = 'typed ' + value">
-    <script>document.getElementById(location.hash.slice(1)||'t').focus()</script>
+    <script>(onhashchange = () => document.getElementById(location.hash.slice(1)||'t').focus())()</script>
     """.write(to: page, atomically: true, encoding: .utf8)
 
     func openPage(_ field: String) throws {

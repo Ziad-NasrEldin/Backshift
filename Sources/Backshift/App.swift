@@ -93,7 +93,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                     step: .init(rawValue: UserDefaults.standard.integer(forKey: "step")) ?? .hello,
                     close: { [weak window] in window?.close() }))
             }
-            window.contentView = NSHostingView(rootView: view)
+            let host = NSHostingView(rootView: view)
+            host.safeAreaRegions = [] // the views leave room for the title bar themselves
+            window.contentView = host
             window.setContentSize(kind == .settings ? SettingsView.size : WelcomeView.size)
             window.center()
             windows[kind] = window
